@@ -10,7 +10,7 @@ commit hashes (at least 7 characters). `python tools/check.py` verifies every ro
 | W06 | Bayesian learning / Naive Bayes | [post](docs/weekly/w06-naive-bayes.md) | [drill](exercises/w06-first-attempt.pdf) | 6c9ac95 | c98e8b3 | w06 | DONE |
 | W07 | Genetic Algorithms & Bayesian Networks (TAN), Part I closeout | [post](docs/weekly/w07-genetic-algorithm.md) | [drill](exercises/w07-first-attempt.pdf) | f40df6c | c98e8b3 | w07, part1-final | DONE |
 | W08 | MIDTERM (16 Oct) | [reflection](exam/midterm-reflection.md) |  | n/a | n/a | w08-midterm | MIDTERM |
-| W09 | HMM / sequence modelling |  |  |  |  | w09 |  |
+| W09 | HMM / sequence modelling | [post](docs/weekly/w09-hmm.md) | [drill](exercises/w09-first-attempt.pdf) | b6933a7 |  | w09 | ACTIVE |
 | W10 | SVM: maximum and soft margin |  |  |  |  | w10 |  |
 | W11 | Kernel SVM, cross-model comparison |  |  |  |  | w11 |  |
 | W12 | PCA, curse of dimensionality |  |  |  |  | w12 |  |
