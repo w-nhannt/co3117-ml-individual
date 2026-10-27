@@ -1,88 +1,58 @@
-# W09 - Hidden Markov Models
+# W09: Hidden Markov Models
 
-> DRAFT - rewrite in your own words before this counts as submission evidence
-> (Section 12.3). Grounded in real results from this week's work.
+## A. Concept
 
-<!-- Question I am trying to answer: does explicitly modelling the sequence of HAR
-activities (via an HMM's transition structure) actually improve recognition over treating
-each frame independently? Initial hypothesis: yes, since consecutive frames are rarely a
-random mix of activities - e.g. SITTING almost never directly follows WALKING_UPSTAIRS. -->
+A Hidden Markov Model (HMM) models sequential data using an initial distribution, a transition matrix, and an emission matrix. The transition matrix represents the probability of moving between hidden states, while the emission matrix represents the probability of observing an output given a state.
 
-## A. Concept capsule
+The Forward algorithm sums over all possible state sequences to calculate the observation sequence likelihood and filtered state distributions. The Viterbi algorithm finds the most probable hidden state sequence using dynamic programming, replacing summation with maximization.
 
-A discrete HMM is defined by an initial distribution $\pi$, a transition matrix $A$
-($A_{ij} = P(s_{t+1}=j \mid s_t=i)$), and an emission matrix $B$
-($B_{ik} = P(o_t=k \mid s_t=i)$). The joint factorizes as
-$P(o_{1:T}, s_{1:T}) = \pi_{s_1} B_{s_1,o_1} \prod_{t=2}^{T} A_{s_{t-1},s_t} B_{s_t,o_t}$.
-The Forward algorithm sums over all state paths to get the filtered distribution
-$P(s_t \mid o_{1:t})$ and the total likelihood $P(o_{1:T})$; Viterbi instead maximizes over
-paths to find the single most probable state sequence (decoding), using the same
-dynamic-programming structure but `max` in place of `sum`.
+## B. Worked example
 
-## B. One derivation or worked example
+Given the initial distribution π = (0.6, 0.4), transition matrix A = [[0.7, 0.3], [0.4, 0.6]], emission matrix B = [[0.9, 0.1], [0.2, 0.8]], and observation sequence (a, b), the initial Forward values are α₁ = (0.54, 0.08).
 
-From the drill: $\pi=(0.6,0.4)$, $A=\begin{pmatrix}0.7&0.3\\0.4&0.6\end{pmatrix}$,
-$B=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}$, observation sequence $(a,b)$.
-$\alpha_1=(0.54, 0.08)$. $\alpha_2(1)=0.1[(0.54)(0.7)+(0.08)(0.4)]=0.041$,
-$\alpha_2(2)=0.8[(0.54)(0.3)+(0.08)(0.6)]=0.168$. $P(a,b)=0.041+0.168=0.209$.
+The next values are α₂(1) = 0.1 x [(0.54 x 0.7) + (0.08 x 0.4)] = 0.041 and α₂(2) = 0.8 x [(0.54 x 0.3) + (0.08 x 0.6)] = 0.168. Therefore, the observation sequence likelihood is P(a, b) = 0.041 + 0.168 = 0.209.
 
-## C. Code-to-theory trace
+## C. Code and theory
 
-- Forward recursion in log-space with the logsumexp max-trick (avoids underflow for long
-  sequences): `src/from_scratch/hmm.py`, `forward`.
-- Returned `alpha` is normalized per time step to the *filtered* posterior
-  $P(s_t\mid o_{1:t})$, separate from the raw joint used internally for `loglik`.
-- Viterbi recursion (`max` instead of `sum`) and backpointer-based path reconstruction:
-  `viterbi`, the `back` array and the backward loop.
-- numpy-ml's HMM implementation has not been dissected yet; its code location will be
-  added here once read.
+In src/from_scratch/hmm.py, forward() computes the observation sequence log-likelihood and normalized filtered state distributions. viterbi() finds the most probable hidden state sequence using backpointers.
 
-## D. One controlled experiment
+I compared my implementation with numpy-ml's MultinomialHMM. Both use dynamic programming and implement Forward and Viterbi in log-space. However, my implementation passes the model parameters directly to standalone functions and uses vectorized NumPy operations, while numpy-ml stores the parameters as object attributes and uses nested loops with a custom logsumexp function.
 
-Question: does Viterbi decoding (using the HMM's transition structure) actually beat an
-independent per-frame classifier on real HAR sequences? Emission model: own `GaussianNB`
-fit on the training split; $A$/$\pi$ estimated from training subjects' own label sequences
-only (Laplace-smoothed); evaluated on 6 held-out validation subjects, 2060 frames pooled.
-Script: `experiments/part2_post_midterm/w09_hmm_sequence_vs_independent.py`.
+My implementation preserves zero probabilities as negative infinity in log-space, while numpy-ml adds a small epsilon before taking logarithms. As a result, impossible transitions and emissions remain impossible in my implementation but receive very small probabilities in numpy-ml.
+
+Numpy-ml also implements fit() using the Baum-Welch algorithm to estimate model parameters. My implementation focuses on inference with given parameters and does not include parameter learning.
+
+## D. Experiment
+
+I tested whether Viterbi decoding improves HAR activity recognition compared with an independent per-frame classifier. I trained GaussianNB on the training split, estimated the transition matrix and initial distribution from training subjects' label sequences using Laplace smoothing, and evaluated both methods on six held-out validation subjects, with 2060 frames in total.
+
+Script: experiments/part2_post_midterm/w09_hmm_sequence_vs_independent.py
 
 | Method | Accuracy | Macro-F1 |
-|---|---|---|
-| Independent (per-frame argmax) | 0.7791 | 0.7719 |
-| HMM (Viterbi decoding) | 0.7767 | 0.7696 |
+|---|---:|---:|
+| Independent per-frame argmax | 0.7791 | 0.7719 |
+| HMM with Viterbi decoding | 0.7767 | 0.7696 |
 
-Result: pooled, HMM decoding was slightly *worse* (-0.002 Macro-F1), not better as
-hypothesized. Per-subject breakdown (`results/w09_hmm_vs_independent.csv`) shows HMM helped
-on 3/6 subjects and hurt on 3/6 - not a uniform effect.
+HMM decoding performed slightly worse, with Macro-F1 decreasing by 0.0023. The per-subject results in results/w09_hmm_vs_independent.csv show that HMM improved performance on three subjects and reduced it on the other three. This suggests that sequence modelling did not consistently improve recognition in this experiment.
 
-## E. Failure / misconception
+## E. Mistakes and misconceptions
 
-No implementation bug - `forward`/`viterbi` passed 8/8 contract tests on the first attempt,
-including an enumeration-based correctness check and a long-sequence underflow test. The
-surprise was conceptual: I expected sequence-awareness to clearly help, but the gain is
-inconsistent and slightly negative pooled. One likely reason: the emission matrix isn't a
-true likelihood - it's the classifier's posterior rescaled by the class prior (a common
-hybrid HMM/classifier approximation), so Viterbi is decoding on an approximate, not exact,
-emission model, which may offset whatever smoothing the transition structure provides.
+The implementation passed all eight contract tests on the first attempt, including a correctness check against enumeration and a long-sequence underflow test. The main surprise was that sequence modelling did not improve the overall result as expected.
 
-## F. Written-exam capsule
+One possible explanation is that the emission values are derived from classifier posteriors adjusted by class priors rather than from a true likelihood model. This approximation may reduce the benefit of the transition structure. The result could also indicate that the learned transitions provide only a weak signal for this particular validation split.
 
-An HMM factorizes a sequence's joint probability into an initial distribution, state
-transitions, and per-state emissions. Forward sums over all paths via dynamic programming to
-get the filtered state distribution and total sequence likelihood; Viterbi replaces the sum
-with a max to find the single most probable state path (decoding) instead. Both reuse the
-same recursive structure, differing only in that aggregation operator.
+## F. Written exam summary
+
+An HMM models sequential data using an initial distribution, state transitions, and emission probabilities. The Forward algorithm sums over all possible state paths to calculate the sequence likelihood and filtered state distributions. The Viterbi algorithm uses maximization instead of summation to find the most probable hidden state sequence. Both use dynamic programming to avoid enumerating every possible path.
 
 ## G. Reflection
 
-Before this week I could write the Forward/Viterbi recursions on paper but hadn't connected
-them to a case where sequence modelling might *not* help in practice. Still uncertain: how
-much of the negative result traces to the posterior/prior emission approximation versus a
-genuinely weak transition signal in this particular subject split.
+I learned that modelling dependencies between consecutive observations does not necessarily improve prediction. Although activities in HAR data have temporal structure, the benefit depends on how accurately the emission and transition probabilities represent the data. I still need to investigate whether the negative result comes mainly from the approximate emission model or from weak transition information in this subject split.
 
-## H. Inquiry trail
+## H. AI inquiry
 
-See `AI_USE.md`, W09, for the full disclosure record.
+See AI_USE.md under W09 for the full disclosure record.
 
 ## Status
 
-DRAFT - rewrite each section in your own words.
+DONE
