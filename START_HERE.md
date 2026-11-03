@@ -50,7 +50,7 @@ setup gate `release-baseline` and the tag `w05` fall on the same day as the firs
 | Wed 25 Nov 2026 07:00 | `w13` | W13: LDA, feature engineering |
 | Wed 02 Dec 2026 07:00 | `w14` | W14: Bagging, boosting, AdaBoost |
 | Wed 09 Dec 2026 07:00 | `w15` | W15: Generative vs discriminative, Logistic/MaxEnt, CRF, synthesis |
-| two calendar days before the final exam (date to be announced) | `part2-final` | Graded Part II (60 points) |
+| 15 Dec 2026, 23:59 | `part2-final` | Graded Part II (60 points); final exam: 17 Dec 2026 |
 
 Push one tag at a time, never `--tags`, and run `python tools/check.py --checkpoint <tag>` first.
 

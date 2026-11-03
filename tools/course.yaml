@@ -27,10 +27,10 @@ weeks:
 gates:
   release-baseline: {due: "2026-10-07T07:00", week: W05}
 
-# Tags for the two graded parts. part2-final is due two calendar days before the official final exam.
+# Tags for the two graded parts. The official final exam is on 17 Dec 2026.
 parts:
   part1-final: {due: "2026-10-14T23:59", week: W07}
-  part2-final: {due: null, week: W15}   # set when the final exam date is published
+  part2-final: {due: "2026-12-15T23:59", week: W15}
 
 # Handwritten homework sets (separate from the weekly drill). One set per Part I topic; the problem
 # sheets are in homework/ and on the course LMS. Submit ONE scanned PDF, homework/hwN-submission.pdf

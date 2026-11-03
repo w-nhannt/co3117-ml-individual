@@ -65,7 +65,7 @@ Special tags (push each one on its own, after `python tools/check.py --checkpoin
 | `release-baseline` | R0 setup gate: skeleton, catch-up post, release-day baseline scan `exercises/release-baseline-w01-w04.pdf` (or `-w02.pdf`), frozen `protocol.yaml` | `tools/course.yaml` |
 | `w08-midterm` | Midterm week: compact entry (suggested `docs/weekly/w08-midterm.md`), timed rehearsal scan (suggested `exercises/w08-rehearsal.pdf`), then `exam/midterm-reflection.md` after the exam | `tools/course.yaml` |
 | `part1-final` | Graded Part I package (`SUBMISSION_PART1.md`, `report/part1_summary.pdf`, `exam/a4-notes-part1-midterm.pdf`) | 14 Oct 2026 23:59 |
-| `part2-final` | Graded Part II package (adds the mock final and `exam/a4-notes-part2-final.pdf`) | two calendar days before the final exam; date not yet published |
+| `part2-final` | Graded Part II package (adds the mock final and `exam/a4-notes-part2-final.pdf`) | 23:59 on 15 Dec 2026; final exam on 17 Dec 2026 |
 | `hw1` to `hw5` | One handwritten homework set each (section 2b) | `tools/course.yaml` |
 
 Also required by the assignment: update the two-A4 exam sheet and `MODEL_LOG.md` every week, and follow
