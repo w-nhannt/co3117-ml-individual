@@ -11,7 +11,7 @@ commit hashes (at least 7 characters). `python tools/check.py` verifies every ro
 | W07 | Genetic Algorithms & Bayesian Networks (TAN), Part I closeout | [post](docs/weekly/w07-genetic-algorithm.md) | [drill](exercises/w07-first-attempt.pdf) | f40df6c | c98e8b3 | w07, part1-final | DONE |
 | W08 | MIDTERM (16 Oct) | [reflection](exam/midterm-reflection.md) |  | n/a | n/a | w08-midterm | MIDTERM |
 | W09 | HMM / sequence modelling | [post](docs/weekly/w09-hmm.md) | [drill](exercises/w09-first-attempt.pdf) | b6933a7 | b84e68c | w09 | DONE |
-| W10 | SVM: maximum and soft margin |  |  |  |  | w10 |  |
+| W10 | SVM: maximum and soft margin | [post](docs/weekly/w10-svm.md) | [drill](exercises/w10-first-attempt.pdf) | 5e7a81d | b68cdf8 | w10 | DONE |
 | W11 | Kernel SVM, cross-model comparison |  |  |  |  | w11 |  |
 | W12 | PCA, curse of dimensionality |  |  |  |  | w12 |  |
 | W13 | LDA, feature engineering |  |  |  |  | w13 |  |
