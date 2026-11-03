@@ -1,80 +1,76 @@
 # W10 - Support Vector Machines
 
-> DRAFT - rewrite in your own words before this counts as submission evidence
-> (Section 12.3). Every number comes from the committed scripts.
-
-<!-- Question I am trying to answer: how does C trade margin width against violations, and does a
-linear SVM beat my own perceptron on HAR? Initial hypothesis: a larger C keeps shrinking the margin,
-and the SVM wins because it picks the widest separating boundary instead of any separating one. -->
-
 ## A. Concept capsule
 
-The soft-margin SVM solves $\min \tfrac12\|w\|^2 + C\sum_i \xi_i$ subject to $y_i(w^\top x_i+b) \ge
-1-\xi_i$ and $\xi_i \ge 0$, equivalent to regularized hinge loss. Logistic loss is never exactly zero,
-so every point pulls on $w$; hinge loss is zero beyond the margin, so only support vectors shape the
-boundary. In the dual, $\alpha_i=0$ means not a support vector, $0<\alpha_i<C$ means on the margin,
-and $\alpha_i=C$ means inside the margin or misclassified.
+A soft-margin SVM balances maximizing the margin against minimizing margin violations. C controls this trade-off: small C tolerates more violations for a wider margin, while large C penalizes violations more heavily. Hinge loss becomes zero for points correctly classified beyond the margin, unlike logistic loss, which continues penalizing them. In the dual formulation, alpha = 0 means a point is not a support vector, 0 < alpha < C means it lies on the margin, and alpha = C indicates a point on or inside the margin, or misclassified.
 
 ## B. One derivation or worked example
 
-From the drill: $x_1=1, y_1=+1$ and $x_2=-1, y_2=-1$. The constraints are $w+b \ge 1$ and $w-b \ge 1$.
-Adding them gives $w \ge 1$, so minimizing $\tfrac12 w^2$ gives $w=1$, and then $b=0$. The boundary is
-$x=0$, the geometric margin is $1/|w| = 1$, and the full width is 2. Both points are support vectors.
+Consider two points: x = 1 with a positive label and x = -1 with a negative label.
+
+The constraints are:
+
+w + b >= 1
+
+w - b >= 1
+
+Adding them gives w >= 1. Minimizing the objective gives w = 1 and b = 0. The decision boundary is x = 0, with a geometric margin of 1 and a full width of 2. Both points are support vectors.
 
 ## C. Code-to-theory trace
 
-ML-From-Scratch (`mlfromscratch/supervised_learning/support_vector_machine.py`) solves the dual with
-cvxopt, not gradient descent on hinge loss:
+The ML-From-Scratch implementation converts SVM optimization into a quadratic programming problem using cvxopt.
 
-- Dual objective: lines 62-63 ($P=(yy^\top)\odot K$, $q=-\mathbf{1}$); $\sum_i \alpha_i y_i = 0$: lines 64-65.
-- Box constraint $0 \le \alpha_i \le C$: lines 71-76, the only place C appears.
-- Support vectors: line 86 ($\alpha_i > 10^{-7}$). Prediction: lines 106-110.
+Source: [ML-From-Scratch Support Vector Machine](https://github.com/eriklindernoren/ML-From-Scratch/blob/master/mlfromscratch/supervised_learning/support_vector_machine.py)
 
-The intercept (lines 95-98) uses the first support vector, which is only exact if it lies on the
-margin, yet D shows most support vectors sit at $\alpha=C$.
+| Mathematical step | Code (lines) | Explanation |
+|---|---|---|
+| Kernel calculation | `self.kernel(X[i], X[j])` (56-59) | Builds the kernel matrix by calculating pairwise sample similarity. |
+| Optimization objective | `P`, `q` (62-63) | Constructs the quadratic objective for the Lagrange multipliers. |
+| Constraints | `A`, `b`, `G`, `h` (64-76) | Enforces equality and bounds each multiplier between 0 and C. |
+| Support vector selection | `idx = lagr_mult > 1e-7` (86) | Selects samples with non-zero multipliers for prediction. |
+
+The intercept calculation (lines 95-98) uses the first support vector. This is exact only if that point lies on the margin, whereas most selected support vectors in the experiment are at the upper bound.
 
 ## D. One controlled experiment
 
-**C-sweep** (`w10_svm_c_demo.py`, sklearn linear SVC, 120 overlapping toy points, seed 2452879):
+**C-sweep: `w10_svm_c_demo.py`**
 
-| C | Support vectors | At bound ($\alpha=C$) | Margin $1/\|w\|$ | Train acc |
-|---|---|---|---|---|
+Using sklearn `SVC(kernel="linear")` on 120 overlapping toy points (seed 2452879):
+
+| C | Support vectors | At C bound | Margin | Train accuracy |
+|---|---:|---:|---:|---:|
 | 0.01 | 76 | 73 | 2.48 | 0.775 |
 | 0.1 | 60 | 58 | 1.57 | 0.800 |
 | 1 | 56 | 53 | 1.43 | 0.783 |
 | 10 | 56 | 53 | 1.43 | 0.783 |
 | 100 | 56 | 53 | 1.43 | 0.783 |
 
-Raising C to 1 narrows the margin and drops support vectors; above C=1 nothing moves.
+Increasing C from 0.01 to 1 narrows the margin and reduces support vectors. Above 1, the solution remains unchanged.
 
-**Scaling on HAR** (`w10_svm_scaling.py`, frozen split, 2060 validation frames, LinearSVC C=1):
-no scaling Macro-F1 0.9812, StandardScaler 0.9757; my perceptron scored 0.9633 on the same split.
-HAR features are already in $[-1,1]$ (std 0.04 to 0.75), so standardizing mostly inflates
-low-variance features. One split and a 0.0055 gap prove nothing either way.
+**Scaling on HAR: `w10_svm_scaling.py`**
+
+Using a frozen split of 2,060 validation frames and `LinearSVC(C=1)`:
+
+- No scaling: Macro-F1 0.9812.
+- StandardScaler: Macro-F1 0.9757.
+- My perceptron: Macro-F1 0.9633.
+
+HAR features are already within [-1, 1], with standard deviations between 0.04 and 0.75. Standardization may amplify low-variance features unnecessarily. The SVM outperformed my perceptron on this split, but one experiment cannot establish a general advantage.
 
 ## E. Failure / misconception
 
-My first explanation for the flat region above C=1 was that every constraint was already satisfied, so
-a bigger penalty had nothing left to change. The numbers contradict this: 53 of 56 support vectors are
-at $\alpha=C$ and about 54 points still violate the margin. The data is not separable. The better
-explanation is that as C grows, $\tfrac12\|w\|^2$ becomes negligible next to $C\sum\xi_i$, so the
-solution converges to the boundary with the smallest total hinge loss, which is fixed.
+I initially thought the plateau above C = 1 meant all constraints were satisfied. However, 53 of 56 support vectors are at the C bound, and approximately 54 points still violate the margin. The dataset is not separable.
+
+A better explanation is that as C increases, regularization becomes less influential relative to total hinge loss. The solution approaches the boundary minimizing hinge loss, so further increases in C may produce almost no change.
 
 ## F. Written-exam capsule
 
-An SVM picks the separating hyperplane with the largest margin. The closest points are the support
-vectors; removing any other point leaves the solution unchanged. Soft margin adds slack so some points
-may violate the margin, and C sets the price of each violation. Small C gives a wide margin and risks
-underfitting; large C gives a narrow margin and risks overfitting. Unlike logistic regression, hinge
-loss ignores points already beyond the margin.
+An SVM finds a decision boundary that maximizes the margin between classes. Support vectors are the closest points that determine this boundary. Soft margin allows violations, while C controls their penalty. Small C favors wider margins but risks underfitting; large C prioritizes reducing violations and may risk overfitting. Hinge loss ignores points correctly classified beyond the margin.
 
 ## G. Reflection
 
-I can now read C off the dual as the upper bound on each $\alpha_i$. I had not expected a regime where
-raising C does nothing. Still uncertain: whether the plateau appears on HAR too.
+I can now interpret C as the upper bound on each Lagrange multiplier. I also learned that increasing C does not necessarily change the decision boundary. I still want to investigate whether the same plateau occurs on HAR.
 
 ## H. Inquiry trail
 
-After drill commit `5e7a81d`, AI wrote both experiment scripts (tooling), counted at-bound support
-vectors when my first explanation failed, and drafted this post. Verified against the ML-From-Scratch
-source and reruns. Rows: `AI_USE.md`, W10.
+After drill commit `5e7a81d`, AI wrote both experiment scripts, counted support vectors at the C bound when my initial explanation failed, and drafted this post. Results were checked against the ML-From-Scratch source and reruns. Evidence: `AI_USE.md`, W10.
