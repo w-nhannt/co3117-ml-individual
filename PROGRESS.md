@@ -12,7 +12,7 @@ commit hashes (at least 7 characters). `python tools/check.py` verifies every ro
 | W08 | MIDTERM (16 Oct) | [reflection](exam/midterm-reflection.md) |  | n/a | n/a | w08-midterm | MIDTERM |
 | W09 | HMM / sequence modelling | [post](docs/weekly/w09-hmm.md) | [drill](exercises/w09-first-attempt.pdf) | b6933a7 | b84e68c | w09 | DONE |
 | W10 | SVM: maximum and soft margin | [post](docs/weekly/w10-svm.md) | [drill](exercises/w10-first-attempt.pdf) | 5e7a81d | b68cdf8 | w10 | DONE |
-| W11 | Kernel SVM, cross-model comparison |  |  |  |  | w11 |  |
+| W11 | Kernel SVM, cross-model comparison | [post](docs/weekly/w11-kernel-svm.md) | [drill](exercises/w11-first-attempt.pdf) | 059b7d5 | c54be4f | w11 | DONE |
 | W12 | PCA, curse of dimensionality |  |  |  |  | w12 |  |
 | W13 | LDA, feature engineering |  |  |  |  | w13 |  |
 | W14 | Bagging, boosting, AdaBoost |  |  |  |  | w14 |  |
