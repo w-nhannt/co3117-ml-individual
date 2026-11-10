@@ -1,0 +1,8 @@
+model,train_macro_f1,val_macro_f1,n_support_vectors,fit_seconds
+LinearSVC C=1,0.9946,0.9812,,1.6
+SVC rbf gamma=0.0001,0.7220,0.7233,4880,5.8
+SVC rbf gamma=scale,0.9761,0.9752,1890,1.2
+SVC rbf gamma=0.1,0.9997,0.9562,3109,5.0
+SVC rbf gamma=1,1.0000,0.0832,5292,12.3
+LogisticRegression,0.9926,0.9775,,34.5
+MLP (100 hidden),1.0000,0.9769,,21.4
