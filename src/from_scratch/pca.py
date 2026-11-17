@@ -1,22 +1,30 @@
-"""W12. Principal component analysis.
 
-Interface (Appendix A):
-    fit_pca(X, k) -> (mean, components, explained_variance)
-        mean (d,); components (k, d) with orthonormal rows, ordered by decreasing variance;
-        explained_variance (k,) = sample variances (ddof = 1) of the projections.
-    transform(X, mean, components) -> Z (n, k)
-    inverse_transform(Z, mean, components) -> X_hat (n, d)
-"""
 import numpy as np
 
 
 def fit_pca(X, k):
-    raise NotImplementedError
+    mean = np.mean(X, axis=0)
+
+    X_centered = X - mean
+
+    cov = (X_centered.T @ X_centered) / (X.shape[0] - 1)
+
+    eigenvalues, eigenvectors = np.linalg.eigh(cov)
+
+    indices = np.argsort(eigenvalues)[::-1]
+    eigenvalues = eigenvalues[indices]
+    eigenvectors = eigenvectors[:, indices]
+
+    components = eigenvectors[:, :k].T
+
+    explained_variance = eigenvalues[:k]
+
+    return mean, components, explained_variance
 
 
 def transform(X, mean, components):
-    raise NotImplementedError
+    return (X - mean) @ components.T
 
 
 def inverse_transform(Z, mean, components):
-    raise NotImplementedError
+    return Z @ components + mean
