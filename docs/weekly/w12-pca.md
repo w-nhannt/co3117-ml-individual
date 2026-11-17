@@ -1,46 +1,39 @@
 # W12 - PCA and the Curse of Dimensionality
 
-> DRAFT - rewrite in your own words before this counts as submission evidence (Section 12.3).
-
-<!-- Question I am trying to answer: how many of HAR's 561 features does a classifier actually need,
-and does keeping most of the variance mean keeping most of the accuracy? Initial hypothesis: the
-features are highly redundant, so a few dozen components should be enough. -->
+<!-- Question I am trying to answer: how many of HAR's 561 features does a classifier actually need, and does retaining most of the variance also retain most of the classification accuracy? My initial hypothesis was that the features are highly redundant, so a few dozen components would be enough. -->
 
 ## A. Concept capsule
 
-In high dimensions data becomes sparse, distances between points become similar, and the amount of data
-needed to cover the space grows exponentially: the curse of dimensionality. PCA reduces dimension by
-projecting centered data onto the eigenvectors of its covariance matrix $\Sigma$, sorted by eigenvalue.
-Two equivalent views: the first $k$ components maximize the variance of the projected data, and they
-minimize the reconstruction error $\|X - \hat X\|^2$. Each eigenvalue is the variance along its
-component; the explained variance ratio of $k$ components is $\sum_{i\le k}\lambda_i / \sum_i \lambda_i$.
+The curse of dimensionality describes how data becomes increasingly sparse as the number of features grows. Distances between points become less informative, and covering the feature space requires exponentially more data.
+
+PCA reduces dimensionality by centering data and projecting it onto the eigenvectors of its covariance matrix, ordered by decreasing eigenvalue. Its two equivalent objectives are maximizing projected variance and minimizing reconstruction error. Each eigenvalue represents the variance captured by a component. The explained variance ratio for the first k components is their total variance divided by the total variance across all components.
 
 ## B. One derivation or worked example
 
-From the drill: points $(1,1), (2,2), (3,3)$, mean $(2,2)$, centered $(-1,-1), (0,0), (1,1)$.
-$\Sigma = \frac{1}{n-1}X_c^\top X_c = \begin{pmatrix}1&1\\1&1\end{pmatrix}$, eigenvalues 2 and 0,
-PC1 $=(1/\sqrt2, 1/\sqrt2)$, explaining 100% of the variance: the data is a line, so 1D loses nothing.
+Consider the points (1,1), (2,2), and (3,3). Their mean is (2,2), giving centered points (-1,-1), (0,0), and (1,1).
 
-Projections onto different components are uncorrelated because their covariance is
-$V^\top\Sigma V = \Lambda$, a diagonal matrix, since the eigenvectors diagonalize $\Sigma$.
+The sample covariance matrix is:
+
+Sigma = (1 / (n-1)) X_centered^T X_centered = [[1,1],[1,1]]
+
+Its eigenvalues are 2 and 0. The first principal component is (1/sqrt(2), 1/sqrt(2)) and explains 100% of the variance because all three points lie on one line.
+
+Projections onto different principal components are uncorrelated because the eigenvectors diagonalize the covariance matrix: V^T Sigma V = Lambda, which is diagonal.
 
 ## C. Code-to-theory trace
 
-`src/from_scratch/pca.py`:
+In `src/from_scratch/pca.py`:
 
-- Centering: `X - mean` in `fit_pca` (line 8); `transform` and `inverse_transform` reuse the same mean.
-- Covariance with $\frac{1}{n-1}$: line 10.
-- Eigendecomposition and ordering by decreasing variance: `np.linalg.eigh` (line 12), `argsort` reversed
-  (lines 14-16). `eigh` fits because $\Sigma$ is symmetric.
-- Projection $Z = (X-\mu)V_k$ and reconstruction $\hat X = ZV_k^\top + \mu$: lines 26 and 30.
+- Centering: `X - mean` in `fit_pca` (line 8). Both `transform` and `inverse_transform` reuse the same mean.
+- Covariance: line 10 uses the sample covariance denominator, 1/(n-1).
+- Eigendecomposition: line 12 uses `np.linalg.eigh`, with lines 14-16 sorting eigenvalues in decreasing order. `eigh` fits because the covariance matrix is symmetric.
+- Projection and reconstruction: lines 26 and 30 implement Z = (X - mean) V_k and X_hat = Z V_k^T + mean.
 
-Against sklearn's PCA the first 10 explained variances differ by at most $2\times10^{-14}$ and the
-component directions match up to sign. Contract tests: 2/2 pass.
+Compared with sklearn's PCA, the first 10 explained variances differ by at most 2e-14, and component directions match up to sign. Both contract tests pass.
 
 ## D. One controlled experiment
 
-`w12_pca_har.py`: PCA fit on the frozen fit split only, applied to 2,060 validation frames, LinearSVC
-(C=1) trained on the first $k$ components.
+In `w12_pca_har.py`, PCA is fitted only on the frozen fit split and applied to 2,060 validation frames. LinearSVC (C=1) is trained using the first k components.
 
 | k | Cumulative variance | Validation reconstruction MSE | Validation Macro-F1 |
 |---:|---:|---:|---:|
@@ -52,34 +45,22 @@ component directions match up to sign. Contract tests: 2/2 pass.
 | 200 | 0.996 | 0.0006 | 0.980 |
 | 561 (no PCA) | 1.000 | 0 | 0.981 |
 
-90% of the variance needs 33 components, 95% needs 65, 99% needs 153
-(`results/figures/w12_pca_explained_variance.png`). 200 components, about a third of the features,
-nearly match the full model.
+90%, 95%, and 99% variance require 33, 65, and 153 components respectively. Using 200 components, about one-third of the features, achieves 0.980 Macro-F1 versus 0.981 without PCA. Results are shown in `results/figures/w12_pca_explained_variance.png`.
 
 ## E. Failure / misconception
 
-I assumed variance and usefulness go together. Two components keep 67% of the variance but give only
-0.51 Macro-F1, and going from 93% to 99.6% variance (k = 50 to 200) still adds 3 points of Macro-F1.
-PCA is unsupervised: it ranks directions by spread, not by how well they separate activities, so small
-components can still carry class information.
+I initially assumed that retaining most of the variance would also retain most of the classification performance. However, two components retain around 67% of the variance but achieve only 0.506 Macro-F1. Increasing from 50 to 200 components improves Macro-F1 from 0.950 to 0.980.
+
+PCA is unsupervised, so it selects directions with the most variation without considering class labels. A low-variance component can still contain useful information for distinguishing activities.
 
 ## F. Written-exam capsule
 
-The curse of dimensionality means that as features grow, data becomes sparse, distances lose meaning
-and more data is needed. PCA centers the data and projects it onto the top eigenvectors of the
-covariance matrix, which both maximizes the projected variance and minimizes reconstruction error. The
-eigenvalues give the variance per component, so the explained variance ratio guides the choice of $k$.
-The projected coordinates are uncorrelated because the eigenvectors diagonalize the covariance matrix.
-Because PCA ignores labels, the highest-variance directions are not guaranteed to be the most
-discriminative.
+The curse of dimensionality means that increasing the number of features makes data sparser, distances less meaningful, and more samples necessary. PCA centers data and projects it onto the top covariance eigenvectors, maximizing projected variance while minimizing reconstruction error. Eigenvalues measure variance per component, and their ratios help select k. The projected components are uncorrelated because the eigenvectors diagonalize the covariance matrix. However, PCA ignores class labels, so high variance does not guarantee good classification.
 
 ## G. Reflection
 
-I can now connect each line of my PCA to the math, and I saw directly that "95% variance" is not a
-safe rule for choosing $k$ when the goal is classification. Next: LDA, which uses the labels.
+I can now connect the PCA implementation to its mathematical objectives. The experiment showed that retaining 95% variance is not necessarily a safe rule for classification. Next, I will study LDA, which uses class labels to find projection directions.
 
 ## H. Inquiry trail
 
-The PCA implementation (`f98ec61`) was written before AI help, but committed before the drill
-(`7eec1a6`) because of the deadline. AI then wrote the experiment script (tooling), ran it on my code,
-and drafted this post. Rows: `AI_USE.md`, W12.
+The PCA implementation (`f98ec61`) was written before AI assistance but committed before the drill (`7eec1a6`) because of the deadline. AI was used to write the experiment script, run it on my implementation, and draft this post. Usage is recorded in `AI_USE.md`, under W12.
