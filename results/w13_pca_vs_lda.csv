@@ -1,0 +1,7 @@
+method,dims,val_macro_f1_linearsvc,val_macro_f1_knn5
+none (561),561,0.9812,0.9114
+PCA k=2,2,0.5062,0.5754
+PCA k=5,5,0.8201,0.7473
+PCA k=50,50,0.9498,0.9026
+LDA k=2,2,0.6367,0.6833
+LDA k=5,5,0.9899,0.9907
