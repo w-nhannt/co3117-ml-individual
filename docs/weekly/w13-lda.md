@@ -45,9 +45,10 @@ LDA is Depth C here, so I used sklearn's `LinearDiscriminantAnalysis`, next to m
 | LDA | 2 | 0.6367 | 0.6833 |
 | LDA | 5 | 0.9899 | 0.9907 |
 
-With 5 dimensions LDA beats PCA by 17 points and even beats the full 561 features. The 2D scatter
-(`results/figures/w13_pca_vs_lda_2d.png`) shows the static postures overlapping under PCA but more
-spread out under LDA.
+With 5 dimensions LDA beats PCA by 17 points and even beats the full 561 features. In the 2D scatter
+(`results/figures/w13_pca_vs_lda_2d.png`), PCA only splits static from moving activities, with LAYING
+mixed into SITTING and STANDING. LDA isolates LAYING cleanly, but SITTING/STANDING and the three
+walking classes still overlap in 2D; the remaining 3 directions are what separate them.
 
 ## E. Failure / misconception
 
