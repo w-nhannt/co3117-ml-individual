@@ -1,76 +1,44 @@
 # W13 - LDA and Supervised Dimensionality Reduction
 
-> DRAFT - rewrite in your own words before this counts as submission evidence (Section 12.3).
-
-<!-- Question I am trying to answer: if PCA needed about 200 components to keep HAR's accuracy, can a
-supervised method do it with far fewer? Initial hypothesis: LDA with its maximum of 5 directions will be
-close to, but below, the full 561-feature model. -->
-
 ## A. Concept capsule
 
-PCA is unsupervised: it keeps the directions of largest total variance and ignores labels. LDA is
-supervised: it looks for directions $w$ that maximize Fisher's criterion
-$J(w) = \dfrac{w^\top S_B w}{w^\top S_W w}$, pushing class means apart (between-class scatter $S_B$)
-while keeping each class tight (within-class scatter $S_W$). The solutions are the top eigenvectors of
-$S_W^{-1}S_B$. Because $S_B$ is built from $C$ class means that sum to the overall mean, its rank is
-at most $C-1$, so LDA gives at most $C-1$ useful directions: 5 for HAR's 6 activities.
+PCA is an unsupervised method that keeps directions with the highest total variance, without considering class labels. In contrast, LDA is supervised and uses class labels to find directions that separate classes as much as possible while keeping samples within each class close together. It does this by maximizing Fisher's criterion, which is the ratio of between-class scatter to within-class scatter. LDA has at most C - 1 useful directions because the between-class scatter matrix has a maximum rank of C - 1. For HAR, which has 6 activities, this means a maximum of 5 directions.
 
 ## B. One derivation or worked example
 
-From the drill, 1D: class 1 $\{1,2,3\}$, class 2 $\{5,6,7\}$. Means $\mu_1=2$, $\mu_2=6$, overall
-$\mu=4$. $S_W = (1+0+1) + (1+0+1) = 4$. $S_B = 3(2-4)^2 + 3(6-4)^2 = 24$. Fisher ratio $J = 24/4 = 6$:
-the class means are far apart compared with the spread inside each class.
+Consider two classes in 1D: Class 1 contains {1, 2, 3} and Class 2 contains {5, 6, 7}. Their means are 2 and 6, while the overall mean is 4. The within-class scatter is 4, calculated from the squared distances of each sample from its class mean. The between-class scatter is 24, based on the distances between the class means and the overall mean. Therefore, the Fisher ratio is 24 / 4 = 6, showing that the classes are well separated relative to their within-class variation.
 
 ## C. Code-to-theory trace
 
-LDA is Depth C here, so I used sklearn's `LinearDiscriminantAnalysis`, next to my own PCA
-(`src/from_scratch/pca.py`, `fit_pca` and `transform`). In `w13_pca_vs_lda.py`:
-
-- Both reducers are fit on the fit split only, then applied to validation, so no label or scatter
-  information leaks from validation subjects.
-- `LinearDiscriminantAnalysis(n_components=k)` with $k \le 5$; asking for more than $C-1$ is refused,
-  which is the rank limit from A.
-- The same two classifiers (LinearSVC, 5-nearest-neighbours) run on every representation.
+I used sklearn's LinearDiscriminantAnalysis alongside my own PCA implementation in src/from_scratch/pca.py, using fit_pca and transform. In w13_pca_vs_lda.py, both reducers were fitted only on the training split and then applied to the validation split to avoid data leakage. LDA was limited to 5 components, consistent with the maximum of C - 1 directions for 6 classes. I also used the same two classifiers, LinearSVC and 5-nearest-neighbours, across all representations to make the comparison consistent.
 
 ## D. One controlled experiment
 
-`w13_pca_vs_lda.py`, frozen HAR split, 2,060 validation frames, Macro-F1:
+I compared PCA and LDA using the frozen HAR split with 2,060 validation frames and Macro-F1 as the evaluation metric.
 
-| Reduction | Dims | LinearSVC | kNN (k=5) |
+| Reduction | Dimensions | LinearSVC | kNN (k=5) |
 |---|---:|---:|---:|
-| none | 561 | 0.9812 | 0.9114 |
+| None | 561 | 0.9812 | 0.9114 |
 | PCA | 2 | 0.5062 | 0.5754 |
 | PCA | 5 | 0.8201 | 0.7473 |
 | PCA | 50 | 0.9498 | 0.9026 |
 | LDA | 2 | 0.6367 | 0.6833 |
 | LDA | 5 | 0.9899 | 0.9907 |
 
-With 5 dimensions LDA beats PCA by 17 points and even beats the full 561 features. In the 2D scatter
-(`results/figures/w13_pca_vs_lda_2d.png`), PCA only splits static from moving activities, with LAYING
-mixed into SITTING and STANDING. LDA isolates LAYING cleanly, but SITTING/STANDING and the three
-walking classes still overlap in 2D; the remaining 3 directions are what separate them.
+With only 5 dimensions, LDA achieved better results than both PCA and the full 561-feature representation. It outperformed PCA by around 17 percentage points and also improved kNN from 0.91 to 0.99. The 2D scatter plot in results/figures/w13_pca_vs_lda_2d.png shows that PCA mainly separates static and moving activities, while LAYING remains mixed with SITTING and STANDING. LDA separates LAYING more clearly, although SITTING still overlaps with STANDING, and the three walking activities overlap with each other.
 
 ## E. Failure / misconception
 
-My hypothesis was too pessimistic: 5 LDA directions did not just approach the full model, they beat
-it, and kNN jumped from 0.91 to 0.99. In 561 dimensions, distances are dominated by directions that do
-not separate activities, which hurts kNN most. LDA throws those away. A caveat: LDA used the labels of
-the fit split to choose the directions, so this is one split, not proof that it always wins.
+My initial hypothesis was too pessimistic because I expected LDA to approach, but not outperform, the full model. However, the results showed that 5 LDA dimensions achieved better Macro-F1 than all 561 original features. One possible explanation is that many dimensions in the original feature space contain information that does not help distinguish activities, which can negatively affect distance-based classifiers such as kNN. LDA focuses on class separation and removes less useful directions. However, this result comes from one train-validation split, so it does not prove that LDA will always outperform the full model.
 
 ## F. Written-exam capsule
 
-PCA finds directions of maximum total variance without labels; LDA uses labels to find directions that
-maximize between-class scatter relative to within-class scatter, Fisher's ratio
-$w^\top S_B w / w^\top S_W w$. LDA can produce at most $C-1$ directions because the between-class
-scatter matrix has rank at most $C-1$. Reduction can hurt when it drops low-variance directions that
-carry class information, or when projecting makes separable classes overlap.
+PCA is unsupervised and maximizes total variance without using class labels, while LDA is supervised and maximizes between-class scatter relative to within-class scatter using Fisher's criterion. LDA can produce at most C - 1 discriminant directions because the between-class scatter matrix has rank at most C - 1. Dimensionality reduction can hurt classification if it removes low-variance features that contain useful class information or causes previously separable classes to overlap after projection.
 
 ## G. Reflection
 
-I can now explain why "keep 95% of the variance" and "keep the class information" are different goals.
-Still uncertain: whether LDA's advantage holds across other subject splits.
+I now understand that preserving 95% of the total variance is not necessarily the same as preserving the information needed for classification. PCA focuses on overall variation, while LDA focuses on class separation. One question I still have is whether LDA's advantage would remain consistent across different subject splits.
 
 ## H. Inquiry trail
 
-After drill commit `d9a0c6e`, AI wrote the comparison script (tooling) and drafted this post. Numbers
-checked against the script output. Rows: `AI_USE.md`, W13.
+After the drill commit d9a0c6e, AI helped create the comparison script and draft this post. I checked the reported numbers against the script output. The AI use is documented in AI_USE.md under W13.
