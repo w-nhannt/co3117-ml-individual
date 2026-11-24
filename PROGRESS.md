@@ -14,7 +14,7 @@ commit hashes (at least 7 characters). `python tools/check.py` verifies every ro
 | W10 | SVM: maximum and soft margin | [post](docs/weekly/w10-svm.md) | [drill](exercises/w10-first-attempt.pdf) | 5e7a81d | b68cdf8 | w10 | DONE |
 | W11 | Kernel SVM, cross-model comparison | [post](docs/weekly/w11-kernel-svm.md) | [drill](exercises/w11-first-attempt.pdf) | 059b7d5 | c54be4f | w11 | DONE |
 | W12 | PCA, curse of dimensionality | [post](docs/weekly/w12-pca.md) | [drill](exercises/w12-first-attempt.pdf) | 7eec1a6 | 390792a | w12 | DONE |
-| W13 | LDA, feature engineering |  |  |  |  | w13 |  |
+| W13 | LDA, feature engineering | [post](docs/weekly/w13-lda.md) | [drill](exercises/w13-first-attempt.pdf) | d9a0c6e | f5a53fe | w13 | DONE |
 | W14 | Bagging, boosting, AdaBoost |  |  |  |  | w14 |  |
 | W15 | Generative vs discriminative, Logistic/MaxEnt, CRF, synthesis |  |  |  |  | w15, part2-final |  |
 
