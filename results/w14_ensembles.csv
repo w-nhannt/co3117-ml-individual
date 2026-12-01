@@ -1,0 +1,7 @@
+model,train_macro_f1,val_macro_f1,fit_seconds
+Decision tree (full depth),1.0000,0.8373,4.4
+Decision stump (depth 1),0.2314,0.2236,0.5
+Bagging, 100 full trees,1.0000,0.8802,26.2
+Random forest, 100 trees,1.0000,0.9509,1.1
+AdaBoost, 200 stumps,0.3232,0.2850,117.4
+AdaBoost, 200 depth-3 trees,1.0000,0.9514,244.9
