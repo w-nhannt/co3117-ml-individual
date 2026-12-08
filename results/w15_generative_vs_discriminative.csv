@@ -1,0 +1,6 @@
+fit_subjects,fit_frames,val_macro_f1_gaussian_nb,val_macro_f1_own_softmax
+1,308,0.7093,0.8674
+2,680,0.8081,0.8346
+4,1465,0.8328,0.9084
+8,2862,0.8454,0.9646
+15,5292,0.8411,0.9654
