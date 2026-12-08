@@ -16,7 +16,7 @@ commit hashes (at least 7 characters). `python tools/check.py` verifies every ro
 | W12 | PCA, curse of dimensionality | [post](docs/weekly/w12-pca.md) | [drill](exercises/w12-first-attempt.pdf) | 7eec1a6 | 390792a | w12 | DONE |
 | W13 | LDA, feature engineering | [post](docs/weekly/w13-lda.md) | [drill](exercises/w13-first-attempt.pdf) | d9a0c6e | f5a53fe | w13 | DONE |
 | W14 | Bagging, boosting, AdaBoost | [post](docs/weekly/w14-ensembles.md) | [drill](exercises/w14-first-attempt.pdf) | c6c1907 | 662dc6e | w14 | DONE |
-| W15 | Generative vs discriminative, Logistic/MaxEnt, CRF, synthesis |  |  |  |  | w15, part2-final |  |
+| W15 | Generative vs discriminative, Logistic/MaxEnt, CRF, synthesis | [post](docs/weekly/w15-generative-discriminative.md) | [drill](exercises/w15-first-attempt.pdf) | cb23712 | 702c3e2 | w15, part2-final | DONE |
 
 Status values: PRE-RELEASE (W01-W04), ACTIVE (current week), DONE (tag pushed), MIDTERM (W08).
 W08: link the compact entry and the timed rehearsal if you have them (for example `docs/weekly/w08-midterm.md`,
