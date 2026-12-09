@@ -1,0 +1,21 @@
+model,rank,feature,importance
+Random forest,1,tGravityAcc-max()-X,0.0385
+Random forest,2,tGravityAcc-min()-X,0.0344
+Random forest,3,angle(X,gravityMean),0.0335
+Random forest,4,tGravityAcc-energy()-X,0.0305
+Random forest,5,tGravityAcc-mean()-X,0.0268
+Random forest,6,fBodyAccJerk-std()-X,0.0249
+Random forest,7,tGravityAcc-mean()-Y,0.0233
+Random forest,8,tGravityAcc-max()-Y,0.0218
+Random forest,9,angle(Y,gravityMean),0.0213
+Random forest,10,fBodyAccJerk-bandsEnergy()-1,16,0.0211
+AdaBoost,1,tGravityAcc-min()-X,0.0909
+AdaBoost,2,tGravityAcc-energy()-Y,0.0369
+AdaBoost,3,fBodyAcc-mean()-X,0.0341
+AdaBoost,4,tBodyAcc-correlation()-X,Y,0.0312
+AdaBoost,5,fBodyAccJerk-bandsEnergy()-1,8,0.0307
+AdaBoost,6,fBodyAccJerk-entropy()-X,0.0237
+AdaBoost,7,tBodyAcc-max()-X,0.0212
+AdaBoost,8,fBodyAccJerk-bandsEnergy()-1,24,0.0190
+AdaBoost,9,fBodyAccJerk-iqr()-X,0.0179
+AdaBoost,10,fBodyAcc-bandsEnergy()-1,8,0.0176

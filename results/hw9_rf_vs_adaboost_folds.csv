@@ -1,0 +1,11 @@
+model,fold,n_estimators,max_depth,macro_f1
+Random forest,0,100,3,0.8219
+AdaBoost,0,100,3,0.8702
+Random forest,1,100,3,0.8947
+AdaBoost,1,100,3,0.9199
+Random forest,2,100,3,0.8005
+AdaBoost,2,100,3,0.9135
+Random forest,3,100,3,0.8944
+AdaBoost,3,100,3,0.9054
+Random forest,4,100,3,0.8809
+AdaBoost,4,100,3,0.8909

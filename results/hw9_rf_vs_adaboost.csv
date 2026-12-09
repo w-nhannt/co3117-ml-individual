@@ -1,0 +1,9 @@
+model,n_estimators,max_depth,train_macro_f1,val_macro_f1
+Random forest,10,3,0.8639,0.8342
+Random forest,50,3,0.8970,0.8974
+Random forest,100,3,0.9092,0.9062
+Random forest,200,3,0.9032,0.9055
+AdaBoost,10,3,0.9118,0.8394
+AdaBoost,50,3,0.9958,0.9359
+AdaBoost,100,3,1.0000,0.9577
+AdaBoost,200,3,1.0000,0.9605

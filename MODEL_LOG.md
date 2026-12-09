@@ -288,3 +288,19 @@ passing their contract tests; HAR benchmark done for the Perceptron.
 W06+W07 complete: Naive Bayes, Genetic Algorithm, and Bayesian Network/TAN theory all
 done with real HAR evidence; Part I model families (Perceptron, MLP, tree-split,
 Naive Bayes, GA) now all have from-scratch implementations and benchmarks.
+
+## Random forest vs AdaBoost with equal base depth (Syllabus Ch. 9, HW9 Activity 5, Depth C)
+
+I ran RandomForestClassifier and AdaBoostClassifier with the same maximum tree depth of 3 and tested 10, 50, 100, and 200 trees. I kept the GroupShuffleSplit fixed at a test size of 0.25 and seed 2452879, which gave 2,060 validation frames. The script is experiments/part2_post_midterm/hw9_rf_vs_adaboost.py, and the plot is results/figures/hw9_rf_vs_adaboost.png.
+
+At 10, 50, 100, and 200 trees, random forest's training Macro-F1 was 0.864, 0.897, 0.909, and 0.903, respectively. Its validation scores were 0.834, 0.897, 0.906, and 0.906. AdaBoost's training scores were 0.912, 0.996, 1.000, and 1.000, and its validation scores were 0.839, 0.936, 0.958, and 0.961.
+
+AdaBoost reached 1.000 training Macro-F1 at 100 trees, and its validation score still rose from 0.958 to 0.961 at 200 trees. This is consistent with the margin explanation. Later rounds can improve the margins on training examples even after the model classifies them correctly. Random forest leveled off around 0.906, with training and validation scores close together. That pattern suggests the forest was underfitting with depth-3 trees. Averaging more trees can reduce variance, but it did little to improve the fit here.
+
+I also ran five-fold GroupKFold on the 15 training subjects with 100 trees. Random forest averaged 0.859 ± 0.044, with fold scores from 0.801 to 0.895. AdaBoost averaged 0.900 ± 0.020, with scores from 0.870 to 0.920. Random forest had the wider range across held-out subjects.
+
+At 200 trees, random forest's top five features were tGravityAcc-max()-X, tGravityAcc-min()-X, angle(X,gravityMean), tGravityAcc-energy()-X, and tGravityAcc-mean()-X. AdaBoost's were tGravityAcc-min()-X, tGravityAcc-energy()-Y, fBodyAcc-mean()-X, tBodyAcc-correlation()-X,Y, and fBodyAccJerk-bandsEnergy()-1,8. Both models ranked an X-axis gravity feature first, which makes sense because gravity helps distinguish lying down from upright activities. Random forest spread importance across several related gravity features. AdaBoost gave its top feature an importance of 0.091, more than twice that of its next feature, and also ranked frequency and jerk features among its top five. Those features can help distinguish the walking activities.
+
+My W14 AdaBoost run scored 0.951 with 200 depth-3 trees on the same split. This run scored 0.961 with the same recorded settings. I haven't identified what caused the difference.
+
+With the same shallow base trees, boosting can improve the fit by focusing successive trees on examples the ensemble finds difficult. Bagging mainly improves stability by averaging trees. On HAR, AdaBoost kept improving on validation after reaching a perfect training score, while random forest leveled off near 0.91.
