@@ -304,3 +304,15 @@ At 200 trees, random forest's top five features were tGravityAcc-max()-X, tGravi
 My W14 AdaBoost run scored 0.951 with 200 depth-3 trees on the same split. This run scored 0.961 with the same recorded settings. I haven't identified what caused the difference.
 
 With the same shallow base trees, boosting can improve the fit by focusing successive trees on examples the ensemble finds difficult. Bagging mainly improves stability by averaging trees. On HAR, AdaBoost kept improving on validation after reaching a perfect training score, while random forest leveled off near 0.91.
+
+## SVM margin and kernel diagnostic (Syllabus Ch. 7, HW7 Activity 5, Depth C)
+
+I trained scikit-learn SVC models on 5,292 frames from 15 subjects and evaluated them on 2,060 frames from six held-out subjects. I used the same `GroupShuffleSplit` throughout, with a test size of 0.25 and seed 2452879. The script is `experiments/part2_post_midterm/hw7_svm_margin_kernel.py`.
+
+At C = 1.0, the linear SVM used 698 support vectors (13.2% of the training frames) and reached 0.968 validation Macro-F1. The RBF SVM with gamma = scale used 1,890 (35.7%) and scored 0.975. Both were below the 70% threshold I used as a rough flag for label noise, class overlap, or poor scaling. SITTING and STANDING had the most support vectors in both models. The linear SVM used 176 and 172 for those classes, respectively, and the RBF SVM used 551 and 516. This matches the confusion between the two activities in my earlier runs.
+
+For the 2×2 grid, I used the same five subject-grouped folds for every model. C = 10 and gamma = 0.01 gave the best cross-validation result in the grid at 0.924 ± 0.026 Macro-F1. It scored 0.973 on the fixed split and used 20.6% of the training frames as support vectors. At the same gamma, lowering C to 0.1 increased the support-vector share to 63.3% and lowered the cross-validation score to 0.876 ± 0.040. That suggests the stronger regularization led to underfitting. At gamma = 1.0, both C values used every training frame as a support vector, and their mean fold scores dropped to 0.053 and 0.064. With gamma that high, each training point has a very narrow range of influence, so the model struggled to generalize to new subjects.
+
+Logistic regression scored 0.911 ± 0.037 across folds, between the two RBF settings with gamma = 0.01. It scored 0.978 on the fixed split, slightly ahead of the best RBF model there.
+
+For the models that performed well, the gap between the highest and lowest fold scores was about 0.06 to 0.09. RBF SVM and logistic regression did worst on the same folds, which suggests that some groups of held-out subjects were harder to classify. All of these models scored higher on the fixed split than their fold averages. The fixed validation group may have been easier, and the models also had more training subjects in the fixed-split runs than in each cross-validation fold.
